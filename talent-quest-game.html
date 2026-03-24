@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talent Quest — CPFI Management Development Academy</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap');
+
+:root {
+  --teal:       #007B7F;
+  --teal-dark:  #005F63;
+  --teal-light: #E0F4F4;
+  --gold:       #F5A623;
+  --gold-light: #FEF6E7;
+  --green:      #2D7D46;
+  --green-light:#E8F5ED;
+  --purple:     #6C3483;
+  --purple-light:#F3EAF7;
+  --coral:      #E05252;
+  --navy:       #1A2B4A;
+  --bg:         #F7FAFA;
+  --card:       #FFFFFF;
+  --text:       #1E2B2B;
+  --muted:      #6B8080;
+  --border:     #D4E8E8;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── SCREEN SYSTEM ─────────────────────────────────────────── */
+.screen { display: none; min-height: 100vh; }
+.screen.active { display: flex; flex-direction: column; }
+
+/* ─── SHARED HEADER ─────────────────────────────────────────── */
+.top-bar {
+  background: var(--teal-dark);
+  color: white;
+  padding: 0.6rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.8rem; letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+.top-bar .logo { font-weight: 800; font-size: 1rem; color: white; }
+.top-bar .tag { opacity: 0.65; }
+
+/* ─── HERO / LOBBY ──────────────────────────────────────────── */
+#screen-home {
+  background: linear-gradient(145deg, #005F63 0%, #007B7F 45%, #00A896 100%);
+  align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+#screen-home::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 20% 80%, rgba(245,166,35,0.18) 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 10%, rgba(108,52,131,0.15) 0%, transparent 50%);
+  pointer-events: none;
+}
+.home-inner {
+  text-align: center; padding: 2rem;
+  z-index: 1; max-width: 600px; width: 100%;
+}
+.game-badge {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 2rem;
+  padding: 0.3rem 1rem;
+  font-size: 0.75rem; letter-spacing: 0.12em; color: rgba(255,255,255,0.9);
+  font-family: 'Syne', sans-serif; font-weight: 600;
+  margin-bottom: 1.2rem;
+  backdrop-filter: blur(8px);
+}
+.home-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.4rem, 8vw, 4rem);
+  font-weight: 800; color: white;
+  line-height: 1.05; margin-bottom: 0.5rem;
+  text-shadow: 0 2px 30px rgba(0,0,0,0.2);
+}
+.home-title span { color: var(--gold); }
+.home-sub {
+  font-size: 1rem; color: rgba(255,255,255,0.75);
+  margin-bottom: 2.5rem; line-height: 1.6;
+}
+.home-cards {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0.8rem; margin-bottom: 2rem;
+}
+.home-card {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 1rem; padding: 1.2rem;
+  backdrop-filter: blur(8px);
+  cursor: pointer; transition: all 0.2s;
+  text-align: center; color: white;
+}
+.home-card:hover { background: rgba(255,255,255,0.18); transform: translateY(-2px); }
+.home-card .hc-icon { font-size: 2rem; margin-bottom: 0.4rem; }
+.home-card .hc-label { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; }
+.home-card .hc-desc { font-size: 0.75rem; opacity: 0.75; margin-top: 0.2rem; }
+
+/* ─── BUTTONS ────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  padding: 0.8rem 2rem; border-radius: 0.7rem; font-size: 0.95rem;
+  font-weight: 600; cursor: pointer; border: none;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.18s; text-decoration: none;
+}
+.btn-primary { background: var(--gold); color: var(--navy); }
+.btn-primary:hover { background: #E8951A; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(245,166,35,0.4); }
+.btn-teal { background: var(--teal); color: white; }
+.btn-teal:hover { background: var(--teal-dark); }
+.btn-outline { background: transparent; color: white; border: 2px solid rgba(255,255,255,0.5); }
+.btn-outline:hover { background: rgba(255,255,255,0.1); }
+.btn-sm { padding: 0.5rem 1.2rem; font-size: 0.85rem; }
+.btn-lg { padding: 1rem 2.5rem; font-size: 1.05rem; border-radius: 0.9rem; }
+.btn-block { width: 100%; }
+.btn-ghost { background: transparent; color: var(--teal); border: 2px solid var(--border); }
+.btn-ghost:hover { background: var(--teal-light); }
+.btn-danger { background: var(--coral); color: white; }
+.btn-danger:hover { background: #C44040; }
+.btn-purple { background: var(--purple); color: white; }
+.btn-purple:hover { background: #5A2B6E; }
+.btn-green { background: var(--green); color: white; }
+.btn-green:hover { background: #226038; }
+
+/* ─── FORM ELEMENTS ─────────────────────────────────────────── */
+.form-group { margin-bottom: 1rem; }
+.form-label { display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: var(--teal-dark); }
+.form-input {
+  width: 100%; padding: 0.75rem 1rem;
+  border: 2px solid var(--border); border-radius: 0.6rem;
+  font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+  color: var(--text); background: white;
+  transition: border-color 0.2s;
+}
+.form-input:focus { outline: none; border-color: var(--teal); }
+.form-select {
+  width: 100%; padding: 0.75rem 1rem;
+  border: 2px solid var(--border); border-radius: 0.6rem;
+  font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+  color: var(--text); background: white; cursor: pointer;
+}
+.form-select:focus { outline: none; border-color: var(--teal); }
+
+/* ─── CARDS ─────────────────────────────────────────────────── */
+.card {
+  background: white; border-radius: 1.2rem;
+  border: 1px solid var(--border);
+  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  padding: 1.5rem;
+}
+.card-title {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 1.1rem; color: var(--teal-dark); margin-bottom: 0.3rem;
+}
+.card-sub { font-size: 0.85rem; color: var(--muted); }
+
+/* ─── LAYOUT ─────────────────────────────────────────────────── */
+.container { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+.container-wide { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+
+/* ─── FACILITATOR LOBBY ─────────────────────────────────────── */
+#screen-facilitator { background: var(--bg); }
+.facilitator-layout {
+  display: grid; grid-template-columns: 340px 1fr;
+  gap: 1.5rem; max-width: 1100px; margin: 0 auto; padding: 1.5rem;
+}
+
+/* QR Code area */
+.qr-card { text-align: center; }
+.qr-display {
+  background: white; border-radius: 1rem; padding: 1.2rem;
+  border: 2px solid var(--teal); margin: 0.8rem 0;
+  display: flex; flex-direction: column; align-items: center;
+}
+#qr-canvas { border-radius: 0.5rem; }
+.qr-url {
+  font-family: 'Syne', sans-serif; font-size: 0.7rem;
+  color: var(--teal); word-break: break-all; margin-top: 0.5rem;
+  font-weight: 600;
+}
+.join-code {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 2.8rem; color: var(--teal-dark); letter-spacing: 0.15em;
+  background: var(--teal-light); border-radius: 0.8rem; padding: 0.5rem 1rem;
+  margin: 0.5rem 0;
+}
+
+/* Teams panel */
+.teams-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+.team-chip {
+  background: white; border: 2px solid var(--border); border-radius: 0.8rem;
+  padding: 0.8rem 1rem; display: flex; align-items: center; gap: 0.6rem;
+}
+.team-chip.active { border-color: var(--green); background: var(--green-light); }
+.team-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+.team-name-lbl { font-weight: 600; font-size: 0.9rem; }
+.team-count { font-size: 0.75rem; color: var(--muted); }
+.team-pts { margin-left: auto; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; }
+
+/* Rounds list */
+.rounds-list { display: flex; flex-direction: column; gap: 0.6rem; }
+.round-row {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.8rem 1rem; border-radius: 0.7rem;
+  background: white; border: 2px solid var(--border);
+  cursor: pointer; transition: all 0.18s;
+}
+.round-row:hover { border-color: var(--teal); }
+.round-row.active { border-color: var(--gold); background: var(--gold-light); }
+.round-row.done { border-color: var(--green); background: var(--green-light); opacity: 0.75; }
+.round-num {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--teal-light); color: var(--teal-dark);
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.round-row.active .round-num { background: var(--gold); color: var(--navy); }
+.round-row.done .round-num { background: var(--green); color: white; }
+.round-info .round-title { font-weight: 600; font-size: 0.9rem; }
+.round-info .round-desc { font-size: 0.75rem; color: var(--muted); }
+.round-badge {
+  margin-left: auto; font-size: 0.7rem; font-weight: 600;
+  padding: 0.2rem 0.6rem; border-radius: 1rem;
+  background: var(--teal-light); color: var(--teal-dark);
+}
+.round-row.active .round-badge { background: var(--gold); color: var(--navy); }
+
+/* ─── PLAYER JOIN SCREEN ─────────────────────────────────────── */
+#screen-join {
+  background: linear-gradient(160deg, #005F63 0%, #007B7F 60%, #00A896 100%);
+  align-items: center; justify-content: center;
+}
+.join-box {
+  background: white; border-radius: 1.5rem; padding: 2rem;
+  max-width: 400px; width: 100%; margin: 1rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+}
+.join-logo { text-align: center; margin-bottom: 1.5rem; }
+.join-logo-icon { font-size: 3rem; display: block; margin-bottom: 0.3rem; }
+.join-logo-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem; color: var(--teal-dark); }
+.join-logo-sub { font-size: 0.8rem; color: var(--muted); }
+
+/* ─── QUESTION DISPLAY (Facilitator) ────────────────────────── */
+#screen-question { background: var(--navy); }
+.q-header {
+  background: var(--teal-dark); padding: 1rem 2rem;
+  display: flex; align-items: center; gap: 1rem; flex-shrink: 0;
+}
+.q-round-tag {
+  background: var(--gold); color: var(--navy);
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.75rem;
+  padding: 0.25rem 0.8rem; border-radius: 1rem;
+}
+.q-header-title { color: white; font-family: 'Syne', sans-serif; font-weight: 700; }
+.q-timer {
+  margin-left: auto; font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 2rem; color: var(--gold); min-width: 2.5rem; text-align: center;
+}
+.q-timer.urgent { color: var(--coral); animation: pulse 0.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.q-body {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 2rem;
+}
+.q-number { font-size: 0.85rem; color: rgba(255,255,255,0.5); margin-bottom: 0.5rem; font-family: 'Syne', sans-serif; }
+.q-text {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: clamp(1.4rem, 3vw, 2.2rem);
+  color: white; text-align: center;
+  max-width: 800px; line-height: 1.3; margin-bottom: 2rem;
+}
+.q-options {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 1rem; max-width: 800px; width: 100%;
+}
+.q-option {
+  padding: 1rem 1.2rem; border-radius: 1rem;
+  font-weight: 600; font-size: 1rem;
+  cursor: pointer; border: 3px solid transparent;
+  transition: all 0.18s; text-align: left;
+  display: flex; align-items: center; gap: 0.7rem;
+}
+.q-option-a { background: #E05252; color: white; }
+.q-option-b { background: #2D7D46; color: white; }
+.q-option-c { background: #1C6EA4; color: white; }
+.q-option-d { background: #7B4FB5; color: white; }
+.q-option:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.3); }
+.q-option.correct { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,166,35,0.5); }
+.q-option.wrong { opacity: 0.4; }
+.q-option-letter {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgba(255,255,255,0.25); display: flex; align-items: center;
+  justify-content: center; font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 0.9rem; flex-shrink: 0;
+}
+
+/* answers bar */
+.q-answers-bar {
+  background: rgba(255,255,255,0.07); padding: 0.8rem 2rem;
+  display: flex; align-items: center; gap: 1rem; flex-shrink: 0;
+  flex-wrap: wrap;
+}
+.answer-chip {
+  background: rgba(255,255,255,0.12); border-radius: 0.5rem;
+  padding: 0.3rem 0.8rem; font-size: 0.8rem; color: rgba(255,255,255,0.8);
+  display: flex; align-items: center; gap: 0.4rem;
+  animation: popIn 0.2s ease;
+}
+@keyframes popIn { from{transform:scale(0.7);opacity:0} to{transform:scale(1);opacity:1} }
+.answer-chip .ans-team { font-weight: 700; }
+.answer-chip .ans-choice { opacity: 0.7; }
+
+/* ─── PLAYER ANSWER SCREEN ───────────────────────────────────── */
+#screen-player { background: var(--bg); }
+.player-header {
+  background: var(--teal-dark); padding: 0.8rem 1.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  color: white; flex-shrink: 0;
+}
+.player-team-badge {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  padding: 0.3rem 0.8rem; border-radius: 1rem;
+  font-size: 0.85rem;
+}
+.player-body { flex: 1; padding: 1.5rem; max-width: 600px; margin: 0 auto; width: 100%; }
+.player-q-text {
+  font-family: 'Syne', sans-serif; font-weight: 700;
+  font-size: 1.3rem; color: var(--teal-dark); text-align: center;
+  margin-bottom: 1.5rem; line-height: 1.4;
+}
+.player-options { display: flex; flex-direction: column; gap: 0.8rem; }
+.player-option {
+  padding: 1rem 1.2rem; border-radius: 0.9rem;
+  font-weight: 600; font-size: 1rem;
+  cursor: pointer; border: 3px solid var(--border);
+  background: white; color: var(--text);
+  transition: all 0.18s; display: flex; align-items: center; gap: 0.7rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+.player-option:hover { border-color: var(--teal); background: var(--teal-light); }
+.player-option.selected { border-color: var(--teal-dark); background: var(--teal); color: white; }
+.player-option.correct-ans { border-color: var(--green); background: var(--green-light); color: var(--green); }
+.player-option.wrong-ans { border-color: var(--coral); background: #FDECEA; color: var(--coral); opacity: 0.7; }
+.player-option-letter {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--teal-light); color: var(--teal-dark);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
+}
+.player-option.selected .player-option-letter { background: rgba(255,255,255,0.25); color: white; }
+
+.wait-state { text-align: center; padding: 3rem 1rem; }
+.wait-icon { font-size: 4rem; margin-bottom: 1rem; animation: spin 3s linear infinite; }
+@keyframes spin { 100%{transform:rotate(360deg)} }
+.wait-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.3rem; color: var(--teal-dark); }
+.wait-sub { color: var(--muted); margin-top: 0.4rem; }
+
+/* ─── LEADERBOARD ────────────────────────────────────────────── */
+#screen-leaderboard { background: linear-gradient(160deg, #1A2B4A 0%, #005F63 100%); }
+.lb-body { flex:1; padding: 2rem; max-width: 700px; margin: 0 auto; width: 100%; }
+.lb-title {
+  font-family: 'Syne', sans-serif; font-weight: 800;
+  font-size: 2rem; color: white; text-align: center; margin-bottom: 0.3rem;
+}
+.lb-sub { color: rgba(255,255,255,0.6); text-align: center; margin-bottom: 2rem; }
+.lb-rows { display: flex; flex-direction: column; gap: 0.8rem; }
+.lb-row {
+  background: rgba(255,255,255,0.08); border-radius: 1rem;
+  padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem;
+  border: 1px solid rgba(255,255,255,0.1);
+  animation: slideUp 0.4s ease backwards;
+}
+.lb-row:nth-child(1) { animation-delay: 0.05s; border-color: rgba(245,166,35,0.5); }
+.lb-row:nth-child(2) { animation-delay: 0.1s; }
+.lb-row:nth-child(3) { animation-delay: 0.15s; }
+.lb-row:nth-child(4) { animation-delay: 0.2s; }
+@keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.lb-rank {
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.5rem;
+  min-width: 2rem; text-align: center;
+}
+.lb-rank.gold { color: var(--gold); }
+.lb-rank.silver { color: #C0C0C0; }
+.lb-rank.bronze { color: #CD7F32; }
+.lb-rank.other { color: rgba(255,255,255,0.5); }
+.lb-team-dot-lg { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; }
+.lb-team-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.1rem; color: white; }
+.lb-team-members { font-size: 0.8rem; color: rgba(255,255,255,0.6); }
+.lb-pts { margin-left: auto; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.8rem; color: var(--gold); }
+.lb-pts-label { font-size: 0.7rem; color: rgba(255,255,255,0.5); text-align: right; }
+.trophy { font-size: 3rem; text-align: center; margin-bottom: 0.5rem; }
+
+/* ─── SCENARIO CHALLENGE ─────────────────────────────────────── */
+#screen-scenario { background: var(--bg); }
+.scenario-body { flex:1; padding: 1.5rem; max-width: 750px; margin: 0 auto; width: 100%; }
+.scenario-card {
+  background: var(--purple-light); border: 2px solid var(--purple);
+  border-radius: 1.2rem; padding: 1.5rem; margin-bottom: 1rem;
+}
+.scenario-label {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.75rem;
+  color: var(--purple); letter-spacing: 0.1em; margin-bottom: 0.5rem;
+}
+.scenario-text { font-size: 1rem; color: var(--text); line-height: 1.7; }
+.scenario-prompt { font-weight: 600; color: var(--purple); margin-top: 0.8rem; }
+.submit-area { display: flex; flex-direction: column; gap: 0.8rem; }
+.submit-textarea {
+  width: 100%; padding: 1rem; border: 2px solid var(--border); border-radius: 0.8rem;
+  font-family: 'DM Sans', sans-serif; font-size: 0.95rem; resize: vertical;
+  min-height: 120px; transition: border-color 0.2s;
+}
+.submit-textarea:focus { outline: none; border-color: var(--purple); }
+
+/* ─── ACTION PLAN FINAL ROUND ────────────────────────────────── */
+#screen-action { background: var(--bg); }
+.action-body { flex:1; padding: 1.5rem; max-width: 650px; margin: 0 auto; width: 100%; }
+.action-zone {
+  border: 2px solid var(--border); border-radius: 1rem; padding: 1.2rem; margin-bottom: 0.8rem;
+}
+.action-zone-label {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.8rem;
+  letter-spacing: 0.08em; margin-bottom: 0.6rem;
+  display: flex; align-items: center; gap: 0.4rem;
+}
+.az-a { border-color: var(--green); } .az-a .action-zone-label { color: var(--green); }
+.az-b { border-color: var(--gold); } .az-b .action-zone-label { color: #B87D1A; }
+.az-c { border-color: var(--coral); } .az-c .action-zone-label { color: var(--coral); }
+
+/* ─── NOTIFICATIONS ──────────────────────────────────────────── */
+.toast-container { position: fixed; top: 1rem; right: 1rem; z-index: 9999; display: flex; flex-direction: column; gap: 0.5rem; }
+.toast {
+  background: var(--navy); color: white; padding: 0.7rem 1.2rem;
+  border-radius: 0.7rem; font-size: 0.85rem; font-weight: 500;
+  animation: toastIn 0.3s ease;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  max-width: 320px;
+}
+.toast.success { border-left: 4px solid var(--green); }
+.toast.info { border-left: 4px solid var(--teal); }
+.toast.warn { border-left: 4px solid var(--gold); }
+@keyframes toastIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+/* ─── MISC ───────────────────────────────────────────────────── */
+.divider { height: 1px; background: var(--border); margin: 1rem 0; }
+.badge {
+  display: inline-block; font-size: 0.7rem; font-weight: 700;
+  padding: 0.2rem 0.6rem; border-radius: 1rem; font-family: 'Syne', sans-serif;
+}
+.badge-teal { background: var(--teal-light); color: var(--teal-dark); }
+.badge-gold { background: var(--gold-light); color: #8C5E0A; }
+.badge-purple { background: var(--purple-light); color: var(--purple); }
+.badge-green { background: var(--green-light); color: var(--green); }
+.section-title {
+  font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+  color: var(--teal-dark); margin-bottom: 0.8rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.pill-tabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.pill-tab {
+  padding: 0.35rem 0.9rem; border-radius: 1rem; font-size: 0.8rem; font-weight: 600;
+  cursor: pointer; border: 2px solid var(--border); background: white;
+  transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.pill-tab.active { background: var(--teal); color: white; border-color: var(--teal); }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.mt-1 { margin-top: 0.5rem; } .mt-2 { margin-top: 1rem; }
+
+/* ─── SCORE ANIMATION ────────────────────────────────────────── */
+.score-burst {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-family: 'Syne', sans-serif; font-weight: 800; font-size: 5rem; color: var(--gold);
+  text-shadow: 0 0 40px rgba(245,166,35,0.6);
+  pointer-events: none; z-index: 9999;
+  animation: burstAnim 1.2s ease forwards;
+}
+@keyframes burstAnim {
+  0%{opacity:0;transform:translate(-50%,-50%) scale(0.3)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}
+  70%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-60%) scale(1)}
+}
+.confetti-piece {
+  position: fixed; width: 10px; height: 10px; border-radius: 2px;
+  pointer-events: none; z-index: 9998;
+  animation: confettiFall 2s ease forwards;
+}
+@keyframes confettiFall {
+  0%{opacity:1;transform:translate(0,0) rotate(0deg)}
+  100%{opacity:0;transform:translate(var(--tx),120vh) rotate(720deg)}
+}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+  .facilitator-layout{grid-template-columns:1fr;}
+  .q-options,.home-cards{grid-template-columns:1fr;}
+  .grid-2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- HOME SCREEN                                                    -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-home">
+  <div class="home-inner">
+    <div class="game-badge">🏆 CPFI MANAGEMENT DEVELOPMENT ACADEMY</div>
+    <h1 class="home-title">Talent<br><span>Quest</span></h1>
+    <p class="home-sub">The live talent management game for the <em>Assessing &amp; Managing Talents</em> session. Play as a team, earn points, lead better.</p>
+    <div class="home-cards">
+      <div class="home-card" onclick="goFacilitator()">
+        <div class="hc-icon">🎛️</div>
+        <div class="hc-label">Facilitator</div>
+        <div class="hc-desc">Host & control the game</div>
+      </div>
+      <div class="home-card" onclick="goJoin()">
+        <div class="hc-icon">📱</div>
+        <div class="hc-label">Join as Player</div>
+        <div class="hc-desc">Scan QR or enter code</div>
+      </div>
+    </div>
+    <button class="btn btn-outline" onclick="goJoin()">Already have a code? Join here →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- JOIN SCREEN (Player)                                           -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-join">
+  <div class="join-box">
+    <div class="join-logo">
+      <span class="join-logo-icon">🎮</span>
+      <div class="join-logo-title">Talent Quest</div>
+      <div class="join-logo-sub">CPFI · Assessing & Managing Talents</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input class="form-input" id="player-name" placeholder="e.g. Maria Santos" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Select Your Team</label>
+      <select class="form-select" id="player-team">
+        <option value="">— Choose team —</option>
+        <option value="0">🔴 Team Box 9 (Rising Stars)</option>
+        <option value="1">🟠 Team Box 7 (Hidden Gems)</option>
+        <option value="2">🟢 Team Box 5 (Core Players)</option>
+        <option value="3">🔵 Team Box 3 (Work in Progress)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="joinGame()">Join Game 🚀</button>
+    <div class="mt-2" style="text-align:center;">
+      <button class="btn btn-ghost btn-sm" onclick="showScreen('screen-home')">← Back</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- FACILITATOR SCREEN                                             -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-facilitator">
+  <div class="top-bar">
+    <span class="logo">🎛️ Talent Quest — Facilitator Panel</span>
+    <span class="tag">CPFI Management Development Academy</span>
+  </div>
+  <div class="facilitator-layout">
+
+    <!-- LEFT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+
+      <!-- QR Code -->
+      <div class="card qr-card">
+        <div class="card-title">📱 Player Join QR Code</div>
+        <div class="card-sub">Participants scan to join on their phone</div>
+        <div class="qr-display">
+          <canvas id="qr-canvas" width="200" height="200"></canvas>
+          <div class="qr-url" id="qr-url-label">Loading…</div>
+        </div>
+        <div style="text-align:center;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:0.3rem;">Game Code</div>
+          <div class="join-code" id="game-code-display">CPFI</div>
+        </div>
+      </div>
+
+      <!-- Teams -->
+      <div class="card">
+        <div class="section-title">👥 Teams &amp; Points</div>
+        <div class="teams-grid" id="teams-grid">
+          <!-- populated by JS -->
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:0.8rem;color:var(--muted);text-align:center;" id="player-count-label">0 players joined</div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div style="display:flex;flex-direction:column;gap:1rem;">
+
+      <!-- Controls -->
+      <div class="card">
+        <div class="section-title">🎮 Game Control</div>
+        <div class="pill-tabs" id="round-filter-tabs">
+          <div class="pill-tab active" onclick="filterRounds('all',this)">All Rounds</div>
+          <div class="pill-tab" onclick="filterRounds('seg1',this)">Segment 1</div>
+          <div class="pill-tab" onclick="filterRounds('seg2',this)">Segment 2</div>
+        </div>
+        <div class="rounds-list" id="rounds-list">
+          <!-- populated by JS -->
+        </div>
+        <div class="divider"></div>
+        <div style="display:flex;gap:0.8rem;flex-wrap:wrap;">
+          <button class="btn btn-teal btn-sm" onclick="showLeaderboard()">📊 Leaderboard</button>
+          <button class="btn btn-ghost btn-sm" onclick="resetGame()">🔄 Reset Game</button>
+        </div>
+      </div>
+
+      <!-- Live feed -->
+      <div class="card" style="flex:1;">
+        <div class="section-title">📡 Live Activity Feed</div>
+        <div id="activity-feed" style="display:flex;flex-direction:column;gap:0.4rem;max-height:200px;overflow-y:auto;">
+          <div style="font-size:0.85rem;color:var(--muted);text-align:center;padding:1rem;">Waiting for activity…</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- QUESTION SCREEN (Facilitator Display)                          -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-question">
+  <div class="q-header">
+    <div class="q-round-tag" id="q-round-tag">Round 1</div>
+    <div class="q-header-title" id="q-header-title">Know Your Framework</div>
+    <div class="q-timer" id="q-timer">30</div>
+  </div>
+  <div class="q-body">
+    <div class="q-number" id="q-number">Question 1 of 5</div>
+    <div class="q-text" id="q-text">Loading question…</div>
+    <div class="q-options" id="q-options"><!-- options injected --></div>
+  </div>
+  <div class="q-answers-bar" id="q-answers-bar">
+    <span style="font-size:0.8rem;color:rgba(255,255,255,0.5);font-weight:600;">TEAM ANSWERS:</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- PLAYER ANSWER SCREEN                                           -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-player">
+  <div class="player-header">
+    <div>
+      <div style="font-size:0.75rem;opacity:0.7;">Playing as</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;" id="player-name-display">Player</div>
+    </div>
+    <div class="player-team-badge" id="player-team-badge" style="background:rgba(255,255,255,0.2);">Team</div>
+  </div>
+  <div class="player-body">
+    <!-- waiting state -->
+    <div class="wait-state" id="player-wait">
+      <div class="wait-icon">⏳</div>
+      <div class="wait-title">Waiting for next question…</div>
+      <div class="wait-sub">The facilitator is controlling the game</div>
+      <div class="mt-2" id="player-score-display" style="font-family:'Syne',sans-serif;font-weight:800;font-size:2rem;color:var(--teal-dark);">0 pts</div>
+    </div>
+    <!-- question state -->
+    <div id="player-question-area" style="display:none;">
+      <div class="player-q-text" id="player-q-text">Question text</div>
+      <div class="player-options" id="player-options"><!-- options --></div>
+      <div id="player-feedback" style="display:none;text-align:center;margin-top:1.5rem;">
+        <div id="player-feedback-icon" style="font-size:3rem;"></div>
+        <div id="player-feedback-text" style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:var(--teal-dark);"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SCENARIO CHALLENGE SCREEN (Player)                             -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-scenario">
+  <div class="player-header">
+    <div>
+      <div style="font-size:0.75rem;opacity:0.7;">Round 3 — Scenario Challenge</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;" id="scenario-player-name">Player</div>
+    </div>
+    <div class="player-team-badge" id="scenario-team-badge" style="background:rgba(255,255,255,0.2);"></div>
+  </div>
+  <div class="scenario-body">
+    <div class="scenario-card" id="scenario-display">
+      <div class="scenario-label">📋 YOUR SCENARIO</div>
+      <div class="scenario-text" id="scenario-text-display"></div>
+      <div class="scenario-prompt" id="scenario-prompt-display"></div>
+    </div>
+    <div class="submit-area">
+      <textarea class="submit-textarea" id="scenario-response" placeholder="Type your team's management action plan here…"></textarea>
+      <button class="btn btn-purple btn-lg btn-block" onclick="submitScenario()">Submit Action Plan ✓</button>
+    </div>
+    <div id="scenario-submitted" style="display:none;text-align:center;padding:2rem;">
+      <div style="font-size:4rem;">✅</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;color:var(--green);">Submitted!</div>
+      <div style="color:var(--muted);margin-top:0.5rem;">Wait for facilitator scoring</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- ACTION PLAN SCREEN (Final Round)                               -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-action">
+  <div class="player-header">
+    <div>
+      <div style="font-size:0.75rem;opacity:0.7;">Final Round — My Talent Action Plan</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;" id="action-player-name">Player</div>
+    </div>
+    <div class="player-team-badge" id="action-team-badge" style="background:rgba(255,255,255,0.2);"></div>
+  </div>
+  <div class="action-body">
+    <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;color:var(--teal-dark);margin-bottom:1.2rem;text-align:center;">
+      🎯 Commit to 1 action per talent zone
+    </div>
+    <div class="action-zone az-a">
+      <div class="action-zone-label">🟢 A TALENT — High Potential / High Performance</div>
+      <textarea class="submit-textarea" id="action-a" placeholder="Name 1 A Talent and the IDP conversation you will have with them…" style="min-height:80px;"></textarea>
+    </div>
+    <div class="action-zone az-b">
+      <div class="action-zone-label">🟡 B TALENT — Reliable Performer</div>
+      <textarea class="submit-textarea" id="action-b" placeholder="Name 1 B Talent action you will take this week…" style="min-height:80px;"></textarea>
+    </div>
+    <div class="action-zone az-c">
+      <div class="action-zone-label">🔴 C TALENT — Needs Attention</div>
+      <textarea class="submit-textarea" id="action-c" placeholder="Name 1 C Talent conversation you've been avoiding — commit to holding it…" style="min-height:80px;"></textarea>
+    </div>
+    <div class="mt-2" style="display:flex;gap:0.8rem;">
+      <button class="btn btn-green btn-lg" style="flex:1;" onclick="submitActionPlan()">Submit My Commitment ✓</button>
+    </div>
+    <div id="action-submitted" style="display:none;text-align:center;padding:2rem;">
+      <div style="font-size:4rem;">🎉</div>
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.3rem;color:var(--green);">Committed!</div>
+      <div style="color:var(--muted);margin-top:0.5rem;">Your plan has been saved. Now go lead!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- LEADERBOARD SCREEN                                             -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-leaderboard">
+  <div class="top-bar">
+    <span class="logo">🏆 Talent Quest — Leaderboard</span>
+    <button class="btn btn-outline btn-sm" onclick="showScreen('screen-facilitator')">← Back to Control</button>
+  </div>
+  <div class="lb-body">
+    <div class="trophy">🏆</div>
+    <div class="lb-title" id="lb-title">Current Standings</div>
+    <div class="lb-sub" id="lb-sub">After all rounds</div>
+    <div class="lb-rows" id="lb-rows"><!-- populated --></div>
+    <div class="mt-2" style="display:flex;gap:0.8rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="fireConfetti()">🎉 Celebrate!</button>
+      <button class="btn btn-outline" onclick="showScreen('screen-facilitator')">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- QR Library -->
+<script>
+// Minimal QR code generator (pure JS, no external lib needed for display)
+// We'll generate a visual QR-like pattern using canvas + encode URL
+// Using a lightweight QR encoder embedded inline
+
+/*!
+ * QRCode.js - https://github.com/davidshimjs/qrcodejs
+ * Embedded minimal version for self-contained HTML
+ */
+var QRCode=(function(){var a={},b=function(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]};b.prototype={addData:function(a){var b=new i(a);this.dataList.push(b),this.dataCache=null},isDark:function(a,b){if(a<0||this.moduleCount<=a||b<0||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),7<=this.typeNumber&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;c<=7;c++)if(!(a+c<=-1||this.moduleCount<=a+c))for(var d=-1;d<=7;d++)a+c>=-1&&this.moduleCount>a+c&&b+d>=-1&&this.moduleCount>b+d&&(this.modules[a+c][b+d]=0<=c&&c<=6&&(0==d||6==d)||0<=d&&d<=6&&(0==c||6==c)||2<=c&&c<=4&&2<=d&&d<=4)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;c<8;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=g.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var f=-2;f<=2;f++)for(var h=-2;h<=2;h++)this.modules[d+f][e+h]=-2==f||2==f||-2==h||2==h||0==f&&0==h}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;c<18;c++){var d=!a&&1==(b>>c&1);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var e=0;e<18;e++){var h=!a&&1==(b>>e&1);this.modules[e%3+this.moduleCount-8-3][Math.floor(e/3)]=h}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;e<15;e++){var h=!a&&1==(d>>e&1);e<6?this.modules[e][8]=h:e<8?this.modules[e+1][8]=h:this.modules[this.moduleCount-15+e][8]=h}for(var i=0;i<15;i++){var j=!a&&1==(d>>i&1);i<8?this.modules[8][this.moduleCount-i-1]=j:i<9?this.modules[8][15-i-1+1]=j:this.modules[8][15-i-1]=j}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;i<2;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(a[g]>>>e&1));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,d<0||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=h.getRSBlocks(a,c),g=new j,i=0;i<d.length;i++){var k=d[i];g.put(k.mode,4),g.put(k.getLength(),f.getLengthInBits(k.mode,a)),k.write(g)}for(var l=0,m=0;m<e.length;m++)l+=e[m].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),i=0;i<b.length;i++){var j=b[i].dataCount,k=b[i].totalCount-j;d=Math.max(d,j),e=Math.max(e,k),g[i]=new Array(j);for(var l=0;l<g[i].length;l++)g[i][l]=255&a.buffer[c++];h[i]=new Array(k);for(var m=0;m<h[i].length;m++)h[i][m]=0}var n=0,o=new Array(f.getTotalDataCount(b[0].totalCount+b[1]?b[1].totalCount:0,b.length)),p=0;for(var q=0;q<d;q++)for(var r=0;r<b.length;r++)q<g[r].length&&(o[p++]=g[r][q]);for(var s=0;s<e;s++)for(var t=0;t<b.length;t++)s<h[t].length&&(o[p++]=h[t][s]);for(var u=0,v=new Array(b.length),w=0;w<b.length;w++){var x=new Array;v[w]=new Array(b[w].totalCount-b[w].dataCount);for(var y=0,z=b[w].totalCount-b[w].dataCount;y<z;y++)x.push(0);var A=f.getErrorCorrectPolynomial(b[w].totalCount-b[w].dataCount),B=new k(g[w],A.getLength()-1).mod(A);for(var C=0;C<v[w].length;C++){var D=C+B.getLength()-v[w].length;v[w][C]=D>=0?B.get(D):0}}for(var E=0;E<b.length;E++)for(var F=0;F<v[E].length;F++)o[p++]=v[E][F];return o};var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e=0,f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,56,84,112,140,168],[6,28,56,84,112,140,168],[6,34,62,90,118,146,174],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170],[6,28,56,84,112,140,168]],G18:7973,G15:1335,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;0<=f.getBCHDigit(b)-f.getBCHDigit(f.G15);)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;0<=f.getBCHDigit(b)-f.getBCHDigit(f.G18);)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case 0:return 0==(b+c)%2;case 1:return 0==b%2;case 2:return 0==c%3;case 3:return 0==(b+c)%3;case 4:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case 5:return 0==b*c%2+b*c%3;case 6:return 0==(b*c%2+b*c%3)%2;case 7:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new k([1],0),c=0;c<a;c++)b=b.multiply(new k([1,m.gexp(c)],0));return b},getLengthInBits:function(a,b){if(1<=b&&b<10){if(a==c.MODE_NUMBER)return 10;if(a==c.MODE_ALPHA_NUM)return 9;if(a==c.MODE_8BIT_BYTE)return 8;if(a==c.MODE_KANJI)return 8;throw new Error("mode:"+a)}else if(b<27){if(a==c.MODE_NUMBER)return 12;if(a==c.MODE_ALPHA_NUM)return 11;if(a==c.MODE_8BIT_BYTE)return 16;if(a==c.MODE_KANJI)return 10;throw new Error("mode:"+a)}else{if(!(b<41))throw new Error("type:"+b);if(a==c.MODE_NUMBER)return 14;if(a==c.MODE_ALPHA_NUM)return 13;if(a==c.MODE_8BIT_BYTE)return 16;if(a==c.MODE_KANJI)return 12;throw new Error("mode:"+a)}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;d<b;d++){for(var e=0;e<b;e++){for(var g=0,h=a.isDark(d,e),i=-1;i<=1;i++)if(!(d+i<0||b<=d+i))for(var j=-1;j<=1;j++)e+j<0||b<=e+j||0==i&&0==j||(h==a.isDark(d+i,e+j)&&g++);g>5&&(c+=3+g-5)}d<b-1&&e<b-1&&(a.isDark(d,e)&&a.isDark(d+1,e)&&a.isDark(d,e+1)&&a.isDark(d+1,e+1))&&(c+=3)}for(var k=0;k<b;k++)for(var l=0;l<b-6;l++)a.isDark(k,l)&&!a.isDark(k,l+1)&&a.isDark(k,l+2)&&a.isDark(k,l+3)&&a.isDark(k,l+4)&&!a.isDark(k,l+5)&&a.isDark(k,l+6)&&(c+=40);for(var m=0;m<b;m++)for(var n=0;n<b-6;n++)a.isDark(n,m)&&!a.isDark(n+1,m)&&a.isDark(n+2,m)&&a.isDark(n+3,m)&&a.isDark(n+4,m)&&!a.isDark(n+5,m)&&a.isDark(n+6,m)&&(c+=40);for(var o=0,p=0;p<b;p++)for(var q=0;q<b;q++)a.isDark(p,q)&&o++;var r=Math.abs(100*o/b/b-50)/5;return c+=10*r},getTotalDataCount:function(a){return a}},g={getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]}},h={getRSBlocks:function(a,b){var c=h.getRSBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);var d=c.length/3,e=[];for(var f=0;f<d;f++)for(var g=c[3*f+0],i=c[3*f+1],j=c[3*f+2],k=0;k<g;k++)e.push(new h.RSBlock(i,j));return e},getRSBlockTable:function(a,b){switch(b){case d.L:return h.RS_BLOCK_TABLE[(a-1)*4+0];case d.M:return h.RS_BLOCK_TABLE[(a-1)*4+1];case d.Q:return h.RS_BLOCK_TABLE[(a-1)*4+2];case d.H:return h.RS_BLOCK_TABLE[(a-1)*4+3];default:return}},RS_BLOCK_TABLE:[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],RSBlock:function(a,b){this.totalCount=a,this.dataCount=b}},i=function(a){this.mode=c.MODE_8BIT_BYTE,this.data=a};i.prototype={getLength:function(){return this.data.length},write:function(a){for(var b=0;b<this.data.length;b++)a.put(this.data.charCodeAt(b),8)}};var j=function(){this.buffer=[],this.length=0};j.prototype={get:function(a){var b=Math.floor(a/8);return 1==(this.buffer[b]>>>7-a%8&1)},put:function(a,b){for(var c=0;c<b;c++)this.putBit(1==(a>>>b-c-1&1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var k=function(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);var c=0;for(var d=0;d<a.length;d++)0!=a[d]&&(c=d);this.num=new Array(a.length-c+b);for(var e=0;e<this.num.length;e++)this.num[e]=0;for(var f=0;f<a.length;f++)this.num[f+b-c]=a[f]};k.prototype={get:function(a){return this.num[this.num.length-1-a]},getLength:function(){return this.num.length-1},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()+1),c=0;c<=this.getLength();c++)for(var d=0;d<=a.getLength();d++)b[c+d]^=m.gexp(m.glog(this.get(c))+m.glog(a.get(d)));return new k(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;var b=m.glog(this.get(this.getLength()))-m.glog(a.get(a.getLength())),c=new Array(this.num.length);for(var d=0;d<this.num.length;d++)c[d]=this.num[d];for(var e=0;e<=a.getLength();e++)c[this.num.length-1-this.getLength()+e]^=m.gexp(m.glog(a.get(e))+b);return new k(c,0).mod(a)}};var l,m={glog:function(a){if(a<1)throw new Error("glog("+a+")");return l.LOG_TABLE[a]},gexp:function(a){for(;a<0;)a+=255;for(;256<=a;)a-=255;return l.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)};for(var n=0;n<8;n++)m.EXP_TABLE[n]=1<<n;for(var o=8;o<256;o++)m.EXP_TABLE[o]=m.EXP_TABLE[o-4]^m.EXP_TABLE[o-5]^m.EXP_TABLE[o-6]^m.EXP_TABLE[o-8];for(var p=0;p<255;p++)m.LOG_TABLE[m.EXP_TABLE[p]]=p;l=m;a.QRCode=b,a.QRErrorCorrectLevel=d;return a})({});
+</script>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+// GAME STATE
+// ══════════════════════════════════════════════════════════════════
+const TEAM_COLORS = ["E05252","F5A623","2D7D46","1C6EA4"];
+const TEAM_NAMES  = ["🔴 Team Box 9 — Rising Stars","🟠 Team Box 7 — Hidden Gems","🟢 Team Box 5 — Core Players","🔵 Team Box 3 — Work in Progress"];
+
+let state = {
+  teams: [
+    { name: "Box 9 — Rising Stars",  color: "E05252", pts: 0, members: [] },
+    { name: "Box 7 — Hidden Gems",   color: "F5A623", pts: 0, members: [] },
+    { name: "Box 5 — Core Players",  color: "2D7D46", pts: 0, members: [] },
+    { name: "Box 3 — Work in Progress", color: "1C6EA4", pts: 0, members: [] },
+  ],
+  currentRound: null,
+  currentQ: 0,
+  answers: {},          // teamIdx -> choice
+  actionPlans: [],
+  scenarios: [],
+  timerInterval: null,
+  timeLeft: 30,
+  phase: "lobby",       // lobby | question | reveal | leaderboard
+  player: null,         // { name, teamIdx }
+};
+
+// ══════════════════════════════════════════════════════════════════
+// ROUNDS & QUESTIONS DATA
+// ══════════════════════════════════════════════════════════════════
+const ROUNDS = [
+  {
+    id: "r1", seg: "seg1", label: "Round 1", title: "Know Your Framework",
+    type: "mcq", pts: 2, time: 25,
+    questions: [
+      {
+        q: "According to CPFI's Talent Differentiation philosophy, which group of employees has the BIGGEST impact and potential for upward mobility?",
+        opts: ["B Talents — Reliable Performers","C Talents — Needs Monitoring","A Talents — Biggest Impact","All talent groups equally"],
+        ans: 2
+      },
+      {
+        q: "What are the TWO drivers used to assess Performance in CPFI's framework?",
+        opts: ["Potential & Leadership","Business Impact & Values Demonstration","KPIs & Competencies","Succession & Development"],
+        ans: 1
+      },
+      {
+        q: "A team member consistently meets 90–100% of KPIs and demonstrates values most of the time. What is their Performance rating?",
+        opts: ["HIGH","MEDIUM","LOW","Excellent"],
+        ans: 1
+      },
+      {
+        q: "In the 9-Box model, which box represents HIGH Performance + HIGH Potential?",
+        opts: ["Box 5","Box 7","Box 3","Box 9"],
+        ans: 3
+      },
+      {
+        q: "The three dimensions that drive Potential in CPFI are Aptitude, Behavior, and…?",
+        opts: ["Performance","Capacity to Lead","Values","Succession Readiness"],
+        ans: 1
+      },
+    ]
+  },
+  {
+    id: "r2", seg: "seg1", label: "Round 2", title: "9-Box Placement Challenge",
+    type: "mcq", pts: 3, time: 30,
+    questions: [
+      {
+        q: "Profile: Maria consistently exceeds her KPIs (>100%), models company values, and is highly innovative with strong leadership presence. Where does she land?",
+        opts: ["Box 5 — Med Performance, Med Potential","Box 7 — Low Performance, High Potential","Box 9 — High Performance, High Potential","Box 6 — High Performance, Med Potential"],
+        ans: 2
+      },
+      {
+        q: "Profile: Ramon meets his targets 95% of the time and demonstrates values consistently — but rarely shows initiative beyond his role. Where does he land?",
+        opts: ["Box 9","Box 5 — Medium Performance, Medium Potential","Box 3 — High Performance, Low Potential","Box 8 — Medium Performance, High Potential"],
+        ans: 1
+      },
+      {
+        q: "Profile: Jun consistently delivers below 90% of targets, negates company values, and lacks initiative. His manager is unsure if the role is a fit. Where does he land?",
+        opts: ["Box 2 — Medium Performance, Low Potential","Box 1 — Low Performance, Low Potential","Box 4 — Low Performance, Medium Potential","Box 5"],
+        ans: 1
+      },
+      {
+        q: "A Box 7 talent (Low Performance, High Potential) is best described as:",
+        opts: ["A reliable core performer","A hidden gem who needs the right opportunity and support","A struggling performer who needs a PIP immediately","An executive-ready successor"],
+        ans: 1
+      },
+      {
+        q: "Which 9-Box group is MOST likely to respond well to a stretch assignment or special project?",
+        opts: ["Box 1 — Low/Low","Box 5 — Med/Med","Box 7 — Low Performance, High Potential","Box 3 — High Performance, Low Potential"],
+        ans: 2
+      },
+    ]
+  },
+  {
+    id: "r3", seg: "seg2", label: "Round 3", title: "Scenario Showdown",
+    type: "scenario", pts: 3, time: 180,
+    scenarios: [
+      {
+        title: "The Reluctant Star",
+        text: "Your Box 7 (Low Performance, High Potential) team member just turned down an IDP assignment you designed specifically for them. They say they're 'too busy with current work.' You know their potential is real, but results are lagging.",
+        prompt: "What is your management action plan? Use Situational Leadership + DiSC thinking in your answer."
+      },
+      {
+        title: "The Silent Anchor",
+        text: "Your Box 5 (Medium Performance, Medium Potential) employee has been in the same role for 4 years. Performance is stable, but you sense disengagement. Their DiSC profile is high-S. They haven't asked for development.",
+        prompt: "How do you re-engage and develop this B Talent? What specific actions will you take?"
+      },
+      {
+        title: "The Toxic High Performer",
+        text: "Your Box 3 (High Performance, Low Potential) employee consistently hits targets but negates team values — interrupts others, takes credit, and resists feedback. They are the top revenue contributor in your section.",
+        prompt: "How do you address this? What is the right leadership approach and what does the CPFI framework say?"
+      },
+    ]
+  },
+  {
+    id: "r4", seg: "seg2", label: "Final Round", title: "My Talent Action Plan",
+    type: "action", pts: 1, time: 300,
+  }
+];
+
+// ══════════════════════════════════════════════════════════════════
+// SCREEN NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// HOME → FACILITATOR
+// ══════════════════════════════════════════════════════════════════
+function goFacilitator() {
+  showScreen('screen-facilitator');
+  renderTeams();
+  renderRounds();
+  generateQR();
+}
+
+function generateQR() {
+  const url = window.location.href.split('?')[0] + '?join=1';
+  document.getElementById('qr-url-label').textContent = url.length > 50 ? url.slice(0,50)+'…' : url;
+  document.getElementById('game-code-display').textContent = 'CPFI24';
+
+  try {
+    const qr = new QRCode.QRCode(4, QRCode.QRErrorCorrectLevel.M);
+    qr.addData(url);
+    qr.make();
+
+    const canvas = document.getElementById('qr-canvas');
+    const ctx = canvas.getContext('2d');
+    const size = 200;
+    const modules = qr.getModuleCount();
+    const cell = Math.floor(size / modules);
+    canvas.width = canvas.height = modules * cell;
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#005F63';
+    for (let r = 0; r < modules; r++)
+      for (let c = 0; c < modules; c++)
+        if (qr.isDark(r, c))
+          ctx.fillRect(c * cell, r * cell, cell, cell);
+  } catch(e) {
+    // fallback placeholder
+    const canvas = document.getElementById('qr-canvas');
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#E0F4F4';
+    ctx.fillRect(0,0,200,200);
+    ctx.fillStyle = '#005F63';
+    ctx.font = 'bold 14px Syne, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('QR Code', 100, 95);
+    ctx.fillText('(Share this URL)', 100, 115);
+  }
+}
+
+function renderTeams() {
+  const grid = document.getElementById('teams-grid');
+  grid.innerHTML = state.teams.map((t, i) => `
+    <div class="team-chip ${t.members.length ? 'active' : ''}">
+      <div class="team-dot" style="background:#${t.color}"></div>
+      <div>
+        <div class="team-name-lbl">${t.name}</div>
+        <div class="team-count">${t.members.length} player${t.members.length !== 1 ? 's' : ''}</div>
+      </div>
+      <div class="team-pts" style="color:#${t.color}">${t.pts}</div>
+    </div>
+  `).join('');
+
+  const total = state.teams.reduce((a,t) => a + t.members.length, 0);
+  document.getElementById('player-count-label').textContent = `${total} player${total!==1?'s':''} joined`;
+}
+
+let roundFilter = 'all';
+function filterRounds(f, el) {
+  roundFilter = f;
+  document.querySelectorAll('.pill-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderRounds();
+}
+
+function renderRounds() {
+  const list = document.getElementById('rounds-list');
+  const filtered = ROUNDS.filter(r => roundFilter === 'all' || r.seg === roundFilter);
+  list.innerHTML = filtered.map((r,i) => {
+    const isDone = state.currentRound && ROUNDS.indexOf(state.currentRound) > ROUNDS.indexOf(r);
+    const isActive = state.currentRound && state.currentRound.id === r.id;
+    return `
+      <div class="round-row ${isActive?'active':''} ${isDone?'done':''}" onclick="launchRound('${r.id}')">
+        <div class="round-num">${isDone ? '✓' : (i+1)}</div>
+        <div class="round-info">
+          <div class="round-title">${r.label}: ${r.title}</div>
+          <div class="round-desc">${r.type === 'mcq' ? r.questions.length+' questions' : r.type === 'scenario' ? 'Team scenarios' : 'Individual commitment'} · ${r.pts} pt${r.pts>1?'s':''} each</div>
+        </div>
+        <div class="round-badge">${r.seg === 'seg1' ? 'Segment 1' : 'Segment 2'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LAUNCH ROUND
+// ══════════════════════════════════════════════════════════════════
+function launchRound(roundId) {
+  const round = ROUNDS.find(r => r.id === roundId);
+  state.currentRound = round;
+  state.currentQ = 0;
+  state.answers = {};
+
+  if (round.type === 'mcq') {
+    showQuestion(round, 0);
+  } else if (round.type === 'scenario') {
+    launchScenario(round);
+  } else if (round.type === 'action') {
+    launchAction(round);
+  }
+  renderRounds();
+}
+
+function showQuestion(round, qIdx) {
+  state.currentQ = qIdx;
+  const q = round.questions[qIdx];
+  state.answers = {};
+
+  document.getElementById('q-round-tag').textContent = round.label;
+  document.getElementById('q-header-title').textContent = round.title;
+  document.getElementById('q-number').textContent = `Question ${qIdx+1} of ${round.questions.length}`;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-answers-bar').innerHTML = '<span style="font-size:0.8rem;color:rgba(255,255,255,0.5);font-weight:600;">TEAM ANSWERS:</span>';
+
+  const colors = ['q-option-a','q-option-b','q-option-c','q-option-d'];
+  const letters = ['A','B','C','D'];
+  document.getElementById('q-options').innerHTML = q.opts.map((opt, i) => `
+    <div class="q-option ${colors[i]}" id="qopt-${i}" onclick="facilitatorReveal(${i})">
+      <div class="q-option-letter">${letters[i]}</div>
+      ${opt}
+    </div>
+  `).join('');
+
+  startTimer(round.time, () => facilitatorReveal(q.ans));
+  showScreen('screen-question');
+
+  // Sync players
+  playerNotify_newQuestion(round, qIdx);
+}
+
+function facilitatorReveal(chosenIdx) {
+  clearInterval(state.timerInterval);
+  const q = state.currentRound.questions[state.currentQ];
+  document.querySelectorAll('.q-option').forEach((el, i) => {
+    if (i === q.ans) el.classList.add('correct');
+    else el.classList.add('wrong');
+  });
+
+  // Award points for teams that answered correctly
+  Object.entries(state.answers).forEach(([teamIdx, choice]) => {
+    if (parseInt(choice) === q.ans) {
+      state.teams[teamIdx].pts += state.currentRound.pts;
+      addActivity(`✅ ${state.teams[teamIdx].name} answered correctly! +${state.currentRound.pts} pts`);
+    }
+  });
+
+  renderTeams();
+
+  setTimeout(() => {
+    const round = state.currentRound;
+    if (state.currentQ < round.questions.length - 1) {
+      showQuestion(round, state.currentQ + 1);
+    } else {
+      // Round done
+      addActivity(`🏁 ${round.label} complete!`);
+      showLeaderboard();
+    }
+  }, 3000);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// TIMER
+// ══════════════════════════════════════════════════════════════════
+function startTimer(seconds, onExpire) {
+  clearInterval(state.timerInterval);
+  state.timeLeft = seconds;
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      onExpire();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('q-timer');
+  if (!el) return;
+  el.textContent = state.timeLeft;
+  el.classList.toggle('urgent', state.timeLeft <= 5);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// SCENARIO (Round 3)
+// ══════════════════════════════════════════════════════════════════
+function launchScenario(round) {
+  // Assign scenarios to teams
+  state.teams.forEach((t, i) => {
+    const scenario = round.scenarios[i % round.scenarios.length];
+    t._scenario = scenario;
+  });
+  addActivity(`📋 Round 3 Scenarios distributed to teams`);
+  showToast('Scenario cards sent to player screens!', 'info');
+
+  // Show scenario on player screen if player is active
+  if (state.player !== null) {
+    const t = state.teams[state.player.teamIdx];
+    showScenarioScreen(t._scenario, state.player);
+  }
+
+  showScreen('screen-facilitator');
+}
+
+function showScenarioScreen(scenario, player) {
+  document.getElementById('scenario-player-name').textContent = player.name;
+  document.getElementById('scenario-team-badge').textContent = state.teams[player.teamIdx].name;
+  document.getElementById('scenario-team-badge').style.background = '#' + state.teams[player.teamIdx].color;
+  document.getElementById('scenario-text-display').textContent = scenario.text;
+  document.getElementById('scenario-prompt-display').textContent = scenario.prompt;
+  document.getElementById('scenario-response').value = '';
+  document.getElementById('scenario-submitted').style.display = 'none';
+  document.getElementById('scenario-response').style.display = 'block';
+  document.querySelector('#screen-scenario .submit-area').style.display = 'flex';
+  showScreen('screen-scenario');
+}
+
+function submitScenario() {
+  const resp = document.getElementById('scenario-response').value.trim();
+  if (!resp) { showToast('Please write your action plan first!', 'warn'); return; }
+  state.scenarios.push({ player: state.player, response: resp, teamIdx: state.player.teamIdx });
+  document.getElementById('scenario-submitted').style.display = 'block';
+  document.querySelector('#screen-scenario .submit-area').style.display = 'none';
+  showToast('Action plan submitted!', 'success');
+  addActivity(`📝 ${state.player.name} submitted a scenario response`);
+
+  // Award bonus pts
+  state.teams[state.player.teamIdx].pts += 1;
+  renderTeams();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// ACTION PLAN (Final Round)
+// ══════════════════════════════════════════════════════════════════
+function launchAction(round) {
+  addActivity(`🎯 Final Round — Talent Action Plans unlocked`);
+  if (state.player !== null) showActionScreen(state.player);
+  showScreen('screen-facilitator');
+}
+
+function showActionScreen(player) {
+  document.getElementById('action-player-name').textContent = player.name;
+  document.getElementById('action-team-badge').textContent = state.teams[player.teamIdx].name;
+  document.getElementById('action-team-badge').style.background = '#' + state.teams[player.teamIdx].color;
+  document.getElementById('action-a').value = '';
+  document.getElementById('action-b').value = '';
+  document.getElementById('action-c').value = '';
+  document.getElementById('action-submitted').style.display = 'none';
+  showScreen('screen-action');
+}
+
+function submitActionPlan() {
+  const a = document.getElementById('action-a').value.trim();
+  const b = document.getElementById('action-b').value.trim();
+  const c = document.getElementById('action-c').value.trim();
+  if (!a || !b || !c) { showToast('Please fill all three talent zones!', 'warn'); return; }
+  state.actionPlans.push({ player: state.player, a, b, c });
+  document.getElementById('action-submitted').style.display = 'block';
+  showToast('Commitment saved! 🎉', 'success');
+  addActivity(`🌟 ${state.player.name} submitted their Action Plan`);
+  state.teams[state.player.teamIdx].pts += 1;
+  renderTeams();
+  fireConfetti();
+}
+
+// ══════════════════════════════════════════════════════════════════
+// LEADERBOARD
+// ══════════════════════════════════════════════════════════════════
+function showLeaderboard() {
+  clearInterval(state.timerInterval);
+  const sorted = [...state.teams].map((t,i) => ({...t,origIdx:i})).sort((a,b) => b.pts - a.pts);
+  const ranks = ['🥇','🥈','🥉','4️⃣'];
+  const rankClass = ['gold','silver','bronze','other'];
+
+  document.getElementById('lb-rows').innerHTML = sorted.map((t,i) => `
+    <div class="lb-row" style="animation-delay:${i*0.08}s">
+      <div class="lb-rank ${rankClass[i]}">${ranks[i]}</div>
+      <div class="lb-team-dot-lg" style="background:#${t.color}"></div>
+      <div>
+        <div class="lb-team-name">${t.name}</div>
+        <div class="lb-team-members">${t.members.join(', ') || 'No players yet'}</div>
+      </div>
+      <div>
+        <div class="lb-pts">${t.pts}</div>
+        <div class="lb-pts-label">points</div>
+      </div>
+    </div>
+  `).join('');
+
+  showScreen('screen-leaderboard');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// PLAYER FLOW
+// ══════════════════════════════════════════════════════════════════
+function goJoin() { showScreen('screen-join'); }
+
+function joinGame() {
+  const name = document.getElementById('player-name').value.trim();
+  const teamIdx = parseInt(document.getElementById('player-team').value);
+  if (!name) { showToast('Please enter your name!', 'warn'); return; }
+  if (isNaN(teamIdx)) { showToast('Please select your team!', 'warn'); return; }
+
+  state.player = { name, teamIdx };
+  state.teams[teamIdx].members.push(name);
+
+  document.getElementById('player-name-display').textContent = name;
+  document.getElementById('player-team-badge').textContent = state.teams[teamIdx].name;
+  document.getElementById('player-team-badge').style.background = '#' + state.teams[teamIdx].color;
+  document.getElementById('player-score-display').textContent = '0 pts';
+
+  renderTeams();
+  addActivity(`👤 ${name} joined ${state.teams[teamIdx].name}`);
+  showToast(`Welcome, ${name}! You're on ${state.teams[teamIdx].name} 🎉`, 'success');
+  showScreen('screen-player');
+}
+
+// Simulate player receiving question notification
+function playerNotify_newQuestion(round, qIdx) {
+  if (state.player === null) return;
+  const q = round.questions[qIdx];
+  const letters = ['A','B','C','D'];
+
+  document.getElementById('player-wait').style.display = 'none';
+  document.getElementById('player-question-area').style.display = 'block';
+  document.getElementById('player-q-text').textContent = q.q;
+  document.getElementById('player-feedback').style.display = 'none';
+
+  document.getElementById('player-options').innerHTML = q.opts.map((opt, i) => `
+    <div class="player-option" id="popt-${i}" onclick="playerAnswer(${i})">
+      <div class="player-option-letter">${letters[i]}</div>
+      ${opt}
+    </div>
+  `).join('');
+
+  if (document.getElementById('screen-player').classList.contains('active')) return;
+  // if player is on their screen, update it
+  showScreen('screen-player');
+}
+
+function playerAnswer(choice) {
+  if (!state.player) return;
+  const teamIdx = state.player.teamIdx;
+
+  // Record answer
+  state.answers[teamIdx] = choice;
+
+  // Update UI
+  document.querySelectorAll('.player-option').forEach((el, i) => {
+    el.classList.remove('selected');
+    el.style.pointerEvents = 'none';
+    if (i === choice) el.classList.add('selected');
+  });
+
+  // Add to answers bar on facilitator display
+  const chip = document.createElement('div');
+  chip.className = 'answer-chip';
+  chip.innerHTML = `<span class="ans-team">${state.teams[teamIdx].name}</span><span class="ans-choice">→ ${['A','B','C','D'][choice]}</span>`;
+  document.getElementById('q-answers-bar').appendChild(chip);
+
+  addActivity(`${state.player.name} answered ${['A','B','C','D'][choice]}`);
+  showToast('Answer locked in!', 'success');
+
+  // Show feedback after reveal (triggered by timer or facilitator)
+  setTimeout(() => {
+    if (!state.currentRound) return;
+    const q = state.currentRound.questions[state.currentQ];
+    const correct = choice === q.ans;
+    document.getElementById('player-feedback').style.display = 'block';
+    document.getElementById('player-feedback-icon').textContent = correct ? '🎉' : '😅';
+    document.getElementById('player-feedback-text').textContent = correct
+      ? `+${state.currentRound.pts} points for your team!`
+      : `Correct answer was ${['A','B','C','D'][q.ans]}`;
+
+    document.querySelectorAll('.player-option').forEach((el, i) => {
+      if (i === q.ans) el.classList.add('correct-ans');
+      else if (i === choice && !correct) el.classList.add('wrong-ans');
+    });
+
+    const scoreEl = document.getElementById('player-score-display');
+    if (scoreEl) scoreEl.textContent = state.teams[state.player.teamIdx].pts + ' pts';
+
+    if (correct) showBurst(`+${state.currentRound.pts}`);
+  }, 3500);
+}
+
+// ══════════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════════
+function addActivity(msg) {
+  const feed = document.getElementById('activity-feed');
+  const item = document.createElement('div');
+  item.style.cssText = 'font-size:0.82rem;padding:0.35rem 0.5rem;background:var(--teal-light);border-radius:0.4rem;color:var(--teal-dark);';
+  item.textContent = msg;
+  feed.insertBefore(item, feed.firstChild);
+  if (feed.children.length > 30) feed.removeChild(feed.lastChild);
+  // Clear placeholder
+  const placeholder = feed.querySelector('[style*="text-align:center"]');
+  if (placeholder) placeholder.remove();
+}
+
+function showToast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
+function showBurst(text) {
+  const el = document.createElement('div');
+  el.className = 'score-burst';
+  el.textContent = text;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+function fireConfetti() {
+  const colors = ['E05252','F5A623','2D7D46','1C6EA4','6C3483','007B7F'];
+  for (let i = 0; i < 60; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const tx = (Math.random() - 0.5) * 400 + 'px';
+    el.style.cssText = `
+      left:${Math.random()*100}vw; top:-10px;
+      background:#${colors[Math.floor(Math.random()*colors.length)]};
+      --tx:${tx};
+      animation-delay:${Math.random()*0.5}s;
+      animation-duration:${1.5+Math.random()*1}s;
+      transform:rotate(${Math.random()*360}deg);
+    `;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+}
+
+function resetGame() {
+  if (!confirm('Reset all scores and progress? This cannot be undone.')) return;
+  state.teams.forEach(t => { t.pts = 0; t.members = []; });
+  state.currentRound = null;
+  state.answers = {};
+  state.actionPlans = [];
+  state.scenarios = [];
+  state.player = null;
+  renderTeams();
+  renderRounds();
+  showToast('Game reset!', 'info');
+}
+
+// ══════════════════════════════════════════════════════════════════
+// AUTO-JOIN IF URL HAS ?join=1
+// ══════════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  if (new URLSearchParams(window.location.search).get('join') === '1') {
+    goJoin();
+  }
+});
+</script>
+</body>
+</html>
